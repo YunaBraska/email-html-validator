@@ -32,7 +32,7 @@ jobs:
     permissions:
       packages: read
       contents: read
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_release.yml@c50354ba274461b06a13b961d219629d3bb57ae2
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_release.yml@a82a11748741ed00274ecda9f9063e071bf3914f
     with:
       stable_release: true
       force: ${{ inputs.force }}
@@ -44,7 +44,7 @@ jobs:
     if: ${{ always() && !cancelled() && needs.release.result == 'success' }}
     permissions:
       contents: read
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_build_native.yml@c50354ba274461b06a13b961d219629d3bb57ae2
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_build_native.yml@a82a11748741ed00274ecda9f9063e071bf3914f
     with:
       ref: ${{ needs.release.outputs.commit_sha }}
       version: ${{ needs.release.outputs.version }}
@@ -58,7 +58,7 @@ jobs:
       actions: read
       contents: read
       deployments: write
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_publish_central.yml@c50354ba274461b06a13b961d219629d3bb57ae2
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_publish_central.yml@a82a11748741ed00274ecda9f9063e071bf3914f
     secrets:
       CENTRAL_USER: ${{ secrets.OSSH_USER }}
       CENTRAL_PASS: ${{ secrets.OSSH_PASS }}
@@ -75,7 +75,7 @@ jobs:
       contents: read
       deployments: write
       packages: write
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_publish_github_packages.yml@c50354ba274461b06a13b961d219629d3bb57ae2
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_publish_github_packages.yml@a82a11748741ed00274ecda9f9063e071bf3914f
 
   github:
     needs:
@@ -88,7 +88,7 @@ jobs:
     permissions:
       actions: read
       contents: write
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_create_github_release.yml@c50354ba274461b06a13b961d219629d3bb57ae2
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_create_github_release.yml@a82a11748741ed00274ecda9f9063e071bf3914f
     with:
       commit_sha: ${{ needs.release.outputs.commit_sha }}
       version: ${{ needs.release.outputs.version }}
@@ -102,6 +102,6 @@ jobs:
       actions: read
       contents: read
       packages: write
-    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_publish_docker.yml@c50354ba274461b06a13b961d219629d3bb57ae2
+    uses: YunaBraska/YunaBraska/.github/workflows/wc_java_publish_docker.yml@a82a11748741ed00274ecda9f9063e071bf3914f
     with:
       version: ${{ needs.release.outputs.version }}
