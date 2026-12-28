@@ -14,6 +14,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import static berlin.yuna.ehv.cli.EmailHtmlValidatorCli.PLAYWRIGHT_VERSION;
 import static berlin.yuna.ehv.validation.HtmlValidator.FIELD_BFSG_ISSUES;
@@ -46,6 +47,7 @@ public class ReportExporter {
             LEVEL_REJECTED
     );
     private static final String NL = System.lineSeparator();
+    private static final Pattern XML_FIELD = Pattern.compile("[A-Za-z_][A-Za-z0-9._-]*");
 
     private final Path directory;
 
@@ -162,7 +164,13 @@ public class ReportExporter {
      * Recursively renders nested objects to XML nodes.
      */
     protected void appendXml(final String name, final Object value, final StringBuilder builder, final int indent) {
-        builder.append(indent(indent)).append('<').append(name).append('>');
+        final boolean field = XML_FIELD.matcher(name).matches();
+        final String element = field ? name : "entry";
+        builder.append(indent(indent)).append('<').append(element);
+        if (!field) {
+            builder.append(" key=\"").append(escapeXml(name)).append('"');
+        }
+        builder.append('>');
         if (value instanceof Map<?, ?> map) {
             builder.append(NL);
             map.entrySet().stream()
@@ -176,7 +184,7 @@ public class ReportExporter {
         } else if (value != null) {
             builder.append(escapeXml(value));
         }
-        builder.append("</").append(name).append('>').append(NL);
+        builder.append("</").append(element).append('>').append(NL);
     }
 
     /**
