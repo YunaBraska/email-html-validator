@@ -3,7 +3,7 @@ description: "Plain Java CLI that validates HTML for email clients"
 author: "Yuna Morgenstern"
 inputs:
   output_dir:
-    description: "[PATH] Persist JSON, XML, HTML, and Markdown reports into. empty for no report generation"
+    description: "[PATH] Directory for JSON, XML, HTML, and Markdown reports. Defaults to ./reports when empty."
     required: false
   no_bfsg:
     description: "Skip the BFSG compliance audit (enabled by default; uses axe-core + Playwright)"
