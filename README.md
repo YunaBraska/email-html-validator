@@ -178,6 +178,9 @@ Every interface writes the same artifacts:
 | `report.html` | Shareable human report with percentages, notes, BFSG results |
 | `report.md`   | Markdown twin; appended to GitHub summaries when requested   |
 
+In XML, feature keys such as `tag:body` are stored in the `key` attribute of an `entry` element.
+Use `/report/partialNotes/entry[@key='tag:body']/item` to select the notes with XPath.
+
 `unknownFeatures`, `ignoredFeatures`, BFSG issue counts, and partial client lists appear across all formats. The CLI and
 Action also emit quick stats to `GITHUB_OUTPUT` (`accepted`, `partial`, `rejected`, `bfsg_status`, etc.).
 

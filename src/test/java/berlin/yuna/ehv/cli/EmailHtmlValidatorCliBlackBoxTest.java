@@ -11,6 +11,8 @@ import org.junit.jupiter.api.TestInstance;
 import berlin.yuna.ehv.caniemail.CaniEmailFeatureDatabase;
 import berlin.yuna.ehv.validation.HtmlValidator;
 
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.xpath.XPathFactory;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -69,6 +71,23 @@ class EmailHtmlValidatorCliBlackBoxTest {
         var output = runCli(dir, "<html><body><table style='color:#fff'></table></body></html>");
         assertConsole(output, 5, "83.54", "7.32", "9.15");
         assertReport(dir, percentage("83.54"), percentage("7.32"), percentage("9.15"));
+    }
+
+    @Test
+    void shouldPreserveFeatureKeysInNamespaceAwareXml(final TestInfo info) throws Exception {
+        final var dir = reportDir(info);
+        runCli(dir, "--no-bfsg", "<html lang='en'><body><p>Example</p></body></html>");
+
+        final var report = readJson(dir.resolve("report.json"));
+        final var notes = report.asMap(HtmlValidator.FIELD_PARTIAL_NOTES);
+        final var document = DocumentBuilderFactory.newDefaultNSInstance().newDocumentBuilder()
+                .parse(dir.resolve("report.xml").toFile());
+        final var xpath = XPathFactory.newDefaultInstance().newXPath();
+        assertThat(xpath.evaluate("/report/totalFeatures", document)).isEqualTo(report.asString(HtmlValidator.FIELD_TOTAL));
+        for (final var key : List.of("attribute:lang", "tag:body")) {
+            final var path = "/report/partialNotes/entry[@key='" + key + "']/item";
+            assertThat(xpath.evaluate(path, document)).isNotBlank().isEqualTo(notes.asList(String.class, key).getFirst());
+        }
     }
 
     @Test
